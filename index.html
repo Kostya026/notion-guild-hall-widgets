@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>Guild Hall Survival HUD</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #120e0c;
+      --bg-deep: #0a0807;
+      --panel: rgba(30, 24, 20, 0.8);
+      --panel-hover: rgba(45, 35, 30, 0.9);
+      --text: #f4ece2;
+      --muted: #a69689;
+      --faint: #6b5d52;
+      --gold: #d4af37;
+      --gold-bright: #f2ce8b;
+      --ember: #c25e2e;
+      --water: #4ea8de;
+      --water-deep: #0077b6;
+      --protein: #a52a2a;
+      --protein-deep: #800000;
+      --border: rgba(212, 175, 55, 0.15);
+      --border-strong: rgba(212, 175, 55, 0.3);
+      --shadow: rgba(0, 0, 0, 0.5);
+      --radius: 12px;
+      --gap: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg-deep);
+    }
+
+    body {
+      margin: 0;
+      min-width: 280px;
+      min-height: 100vh;
+      padding: clamp(12px, 4vw, 24px);
+      font-family: ui-serif, Charter, "Bitstream Charter", "Sitka Text", Cambria, serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(212, 175, 55, 0.08), transparent 40%),
+        radial-gradient(circle at 90% 90%, rgba(78, 168, 222, 0.05), transparent 40%),
+        var(--bg-deep);
+      line-height: 1.5;
+    }
+
+    .hud {
+      max-width: 600px;
+      margin: 0 auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 20px 40px var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hud::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Ffilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    .content {
+      position: relative;
+      padding: clamp(16px, 5vw, 24px);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--gold-bright);
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-family: system-ui, -apple-system, sans-serif;
+      margin-top: 2px;
+    }
+
+    .date {
+      font-size: 0.8rem;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: rgba(212, 175, 55, 0.05);
+    }
+
+    .meters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px 12px;
+      min-width: 0;
+    }
+
+    .label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text);
+      flex: 0 0 auto;
+    }
+
+    .value {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-family: system-ui, sans-serif;
+      min-width: 0;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .bar-bg {
+      height: 8px;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 4px;
+    }
+
+    .water .bar-fill {
+      background: linear-gradient(90deg, var(--water-deep), var(--water));
+      box-shadow: 0 0 10px rgba(78, 168, 222, 0.3);
+    }
+
+    .protein .bar-fill {
+      background: linear-gradient(90deg, var(--protein-deep), var(--protein));
+      box-shadow: 0 0 10px rgba(165, 42, 42, 0.3);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .protein .actions {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .protein-input {
+      grid-column: 1 / -1;
+    }
+
+    .protein-input,
+    .protein-time {
+      width: 100%;
+      min-width: 0;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-family: system-ui, sans-serif;
+    }
+
+    .protein-time {
+      color-scheme: dark;
+    }
+
+    .protein-input:focus,
+    .protein-time:focus {
+      outline: none;
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.08);
+    }
+
+    button {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-family: system-ui, sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background: var(--panel-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .undo-btn {
+      grid-column: 1 / -1;
+      opacity: 0.6;
+      font-size: 0.75rem;
+    }
+
+    .logs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .log-card {
+      font-size: 0.8rem;
+    }
+
+    .log-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+      margin-bottom: 8px;
+      font-family: system-ui, sans-serif;
+      font-weight: 600;
+    }
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    li {
+      padding: 4px 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 4px;
+      border-left: 2px solid var(--border);
+    }
+
+    .empty {
+      color: var(--faint);
+      font-style: italic;
+      padding: 4px 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .quote {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .reset-btn {
+      color: var(--ember);
+      border-color: rgba(194, 94, 46, 0.2);
+      background: rgba(194, 94, 46, 0.05);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 480px) {
+      .meters, .logs {
+        grid-template-columns: 1fr;
+      }
+
+      .label-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .value {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="hud">
+    <div class="content">
+      <header>
+        <div>
+          <h1>⚔️ Guild Hall HUD</h1>
+          <div class="subtitle">Daily stats for the weary adventurer</div>
+        </div>
+        <div class="date" id="dateLabel"></div>
+      </header>
+
+      <div class="meters">
+        <section class="card water">
+          <div class="label-row">
+            <span class="label">💧 Hydration</span>
+            <span class="value"><span id="waterBottles">0</span>/<span id="waterBottleGoal">4</span> bottles · <span id="waterCount">0</span>/<span id="waterGoal">96</span> oz</span>
+          </div>
+          <div class="bar-bg">
+            <div class="bar-fill" id="waterFill"></div>
+          </div>
+          <div class="actions">
+            <button data-action="water-up">➕ Bottle</button>
+            <button data-action="water-down">➖ Bottle</button>
+          </div>
+        </section>
+
+        <section class="card protein">
+          <div class="label-row">
+            <span class="label">🍖 Protein</span>
+            <span class="value"><span id="proteinCount">0</span>/<span id="proteinGoal">130</span>g</span>
+          </div>
+          <div class="bar-bg">
+            <div class="bar-fill" id="proteinFill"></div>
+          </div>
+          <div class="actions">
+            <input class="protein-input" id="proteinInput" type="number" inputmode="numeric" min="1" max="250" step="1" placeholder="grams" aria-label="Protein grams" />
+            <input class="protein-time" id="proteinTimeInput" type="time" aria-label="Protein time override" />
+            <button data-action="add-protein">➕ Protein</button>
+            <button data-action="undo-protein" class="undo-btn">Undo Last Action</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="logs">
+        <section class="log-card">
+          <div class="log-title">Water Log</div>
+          <ul id="waterLog"></ul>
+        </section>
+        <section class="log-card">
+          <div class="log-title">Gains Log</div>
+          <ul id="foodLog"></ul>
+        </section>
+      </div>
+
+      <footer>
+        <span class="quote">"Victory belongs to those who endure."</span>
+        <button class="reset-btn" data-action="reset">Reset Day</button>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "guildHallSurvivalHud.v4";
+    const waterGoal = 96;
+    const bottleSize = 24;
+    const proteinGoal = 130;
+
+    const today = () => new Date().toDateString();
+    const freshState = () => ({
+      date: today(),
+      water: 0,
+      protein: 0,
+      waterLog: [],
+      proteinLog: []
+    });
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved || saved.date !== today()) return freshState();
+        return {
+          ...freshState(),
+          ...saved
+        };
+      } catch {
+        return freshState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function nowTime() {
+      return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+
+    function proteinEntryTime(value) {
+      if (!value) return nowTime();
+      const [hours, minutes] = value.split(":").map(Number);
+      if (!Number.isInteger(hours) || !Number.isInteger(minutes)) return nowTime();
+      const date = new Date();
+      date.setHours(hours, minutes, 0, 0);
+      return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+
+    function changeWater(amount) {
+      state.water = Math.max(0, Math.min(state.water + amount, waterGoal));
+      if (amount > 0) state.waterLog.push(`+${amount} oz at ${nowTime()}`);
+      if (amount < 0) state.waterLog.pop();
+      saveState();
+      render();
+    }
+
+    function addProtein(amount, timeValue = "") {
+      if (!Number.isFinite(amount) || amount <= 0) return;
+      state.protein += amount;
+      state.proteinLog.push(`+${amount}g at ${proteinEntryTime(timeValue)}`);
+      saveState();
+      render();
+    }
+
+    function undoProtein() {
+      const last = state.proteinLog.pop();
+      if (last) {
+        const match = last.match(/\+(\d+)g/);
+        if (match) {
+          state.protein = Math.max(0, state.protein - parseInt(match[1]));
+        }
+      }
+      saveState();
+      render();
+    }
+
+    function renderList(id, items, empty) {
+      const el = document.getElementById(id);
+      el.innerHTML = "";
+      if (!items.length) {
+        el.innerHTML = `<li class="empty">${empty}</li>`;
+        return;
+      }
+      items.slice(-4).reverse().forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        el.appendChild(li);
+      });
+    }
+
+    function render() {
+      document.getElementById("dateLabel").textContent = new Date().toLocaleDateString([], {
+        weekday: "short", month: "short", day: "numeric"
+      });
+
+      const waterPct = (state.water / waterGoal) * 100;
+      const proteinPct = (state.protein / proteinGoal) * 100;
+
+      document.getElementById("waterBottles").textContent = state.water / bottleSize;
+      document.getElementById("waterCount").textContent = state.water;
+      document.getElementById("waterFill").style.width = `${Math.min(waterPct, 100)}%`;
+      
+      document.getElementById("proteinCount").textContent = state.protein;
+      document.getElementById("proteinFill").style.width = `${Math.min(proteinPct, 100)}%`;
+
+      renderList("waterLog", state.waterLog, "No water logged");
+      renderList("foodLog", state.proteinLog, "No gains logged");
+    }
+
+    document.addEventListener("click", e => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+
+      const actions = {
+        "water-up": () => changeWater(bottleSize),
+        "water-down": () => changeWater(-bottleSize),
+        "add-protein": () => {
+          const input = document.getElementById("proteinInput");
+          const timeInput = document.getElementById("proteinTimeInput");
+          addProtein(parseInt(input.value, 10), timeInput.value);
+          input.value = "";
+          input.focus();
+        },
+        "undo-protein": undoProtein,
+        "reset": () => { if(confirm("Reset for today?")) { state = freshState(); saveState(); render(); } }
+      };
+
+      actions[btn.dataset.action]?.();
+    });
+
+    ["proteinInput", "proteinTimeInput"].forEach(id => {
+      document.getElementById(id).addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          document.querySelector('[data-action="add-protein"]').click();
+        }
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
