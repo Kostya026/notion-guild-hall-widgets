@@ -8,9 +8,10 @@
   <style>
     :root {
       color-scheme: dark;
+      --embed-bg: #191919;
       --bg: #120e0c;
       --bg-deep: #0a0807;
-      --panel: rgba(30, 24, 20, 0.8);
+      --panel: rgba(30, 24, 20, 0.94);
       --panel-hover: rgba(45, 35, 30, 0.9);
       --text: #f4ece2;
       --muted: #a69689;
@@ -24,7 +25,7 @@
       --protein-deep: #800000;
       --border: rgba(212, 175, 55, 0.15);
       --border-strong: rgba(212, 175, 55, 0.3);
-      --shadow: rgba(0, 0, 0, 0.5);
+      --shadow: rgba(0, 0, 0, 0.28);
       --radius: 12px;
       --gap: 16px;
     }
@@ -36,7 +37,7 @@
 
     html {
       min-height: 100%;
-      background: var(--bg-deep);
+      background: transparent;
     }
 
     body {
@@ -46,10 +47,7 @@
       padding: clamp(12px, 4vw, 24px);
       font-family: ui-serif, Charter, "Bitstream Charter", "Sitka Text", Cambria, serif;
       color: var(--text);
-      background:
-        radial-gradient(circle at 10% 10%, rgba(212, 175, 55, 0.08), transparent 40%),
-        radial-gradient(circle at 90% 90%, rgba(78, 168, 222, 0.05), transparent 40%),
-        var(--bg-deep);
+      background: var(--embed-bg);
       line-height: 1.5;
     }
 
@@ -61,7 +59,9 @@
       background: var(--panel);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 20px 40px var(--shadow);
+      box-shadow:
+        0 16px 30px var(--shadow),
+        0 0 26px rgba(212, 175, 55, 0.04);
       position: relative;
       overflow: hidden;
     }
