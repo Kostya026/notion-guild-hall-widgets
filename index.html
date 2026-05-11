@@ -424,17 +424,93 @@
     }
 
     @media (max-width: 480px) {
+      body {
+        min-height: auto;
+        padding: 8px;
+        line-height: 1.4;
+      }
+
+      .content {
+        padding: 14px;
+        gap: 18px;
+      }
+
+      header {
+        gap: 10px;
+      }
+
+      h1 {
+        font-size: 1.32rem;
+        letter-spacing: 0;
+      }
+
+      .subtitle {
+        font-size: 0.82rem;
+      }
+
+      .date {
+        font-size: 0.72rem;
+        padding: 3px 8px;
+      }
+
       .meters, .logs {
         grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .card {
+        padding: 12px;
+        gap: 10px;
       }
 
       .label-row {
         flex-direction: column;
         align-items: flex-start;
+        gap: 4px;
+      }
+
+      .label {
+        font-size: 0.88rem;
       }
 
       .value {
+        font-size: 0.78rem;
         text-align: left;
+      }
+
+      .protein-input,
+      .protein-time,
+      button {
+        min-height: 38px;
+        padding: 7px 10px;
+        font-size: 0.8rem;
+      }
+
+      .undo-btn,
+      .log-card {
+        font-size: 0.74rem;
+      }
+
+      .log-title {
+        font-size: 0.7rem;
+        margin-bottom: 6px;
+      }
+
+      ul {
+        gap: 3px;
+      }
+
+      li {
+        padding: 3px 7px;
+      }
+
+      footer {
+        padding-top: 12px;
+        gap: 10px;
+      }
+
+      .quote {
+        font-size: 0.78rem;
       }
     }
 
