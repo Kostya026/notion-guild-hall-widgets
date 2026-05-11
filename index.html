@@ -74,12 +74,118 @@
       pointer-events: none;
     }
 
+    .hud::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: calc(var(--radius) - 1px);
+      background:
+        radial-gradient(circle at 18% 0%, rgba(242, 206, 139, 0.18), transparent 30%),
+        radial-gradient(circle at 82% 100%, rgba(194, 94, 46, 0.12), transparent 34%),
+        linear-gradient(135deg, rgba(242, 206, 139, 0.08), transparent 28%, transparent 72%, rgba(194, 94, 46, 0.07));
+      box-shadow:
+        inset 0 0 34px rgba(242, 206, 139, 0.05),
+        inset 0 0 80px rgba(194, 94, 46, 0.05);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .ember,
+    .sparkle {
+      position: absolute;
+      border-radius: 999px;
+      opacity: 0;
+      transform: translate3d(0, 0, 0);
+      will-change: transform, opacity;
+    }
+
+    .ember {
+      width: 3px;
+      height: 3px;
+      background: rgba(242, 206, 139, 0.74);
+      box-shadow:
+        0 0 8px rgba(242, 206, 139, 0.42),
+        0 0 16px rgba(194, 94, 46, 0.18);
+      animation: ember-drift var(--duration, 18s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    .sparkle {
+      width: 2px;
+      height: 2px;
+      background: rgba(255, 235, 180, 0.86);
+      box-shadow:
+        0 0 6px rgba(255, 235, 180, 0.45),
+        0 0 12px rgba(212, 175, 55, 0.18);
+      animation: border-sparkle var(--duration, 15s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    .ember:nth-child(1) { left: 9%; top: 82%; --duration: 22s; --delay: -8s; }
+    .ember:nth-child(2) { left: 21%; top: 74%; --duration: 18s; --delay: -2s; }
+    .ember:nth-child(3) { left: 34%; top: 88%; --duration: 24s; --delay: -14s; }
+    .ember:nth-child(4) { left: 52%; top: 80%; --duration: 20s; --delay: -5s; }
+    .ember:nth-child(5) { left: 68%; top: 86%; --duration: 26s; --delay: -16s; }
+    .ember:nth-child(6) { left: 84%; top: 76%; --duration: 21s; --delay: -10s; }
+    .ember:nth-child(7) { left: 42%; top: 68%; --duration: 23s; --delay: -19s; }
+
+    .sparkle:nth-child(8) { left: 5%; top: 18%; --duration: 17s; --delay: -4s; }
+    .sparkle:nth-child(9) { left: 16%; top: 94%; --duration: 19s; --delay: -13s; }
+    .sparkle:nth-child(10) { left: 64%; top: 6%; --duration: 16s; --delay: -7s; }
+    .sparkle:nth-child(11) { left: 94%; top: 28%; --duration: 21s; --delay: -15s; }
+    .sparkle:nth-child(12) { left: 88%; top: 92%; --duration: 18s; --delay: -1s; }
+
+    @keyframes ember-drift {
+      0%, 100% {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0) scale(0.7);
+      }
+      18% {
+        opacity: 0.42;
+      }
+      52% {
+        opacity: 0.28;
+        transform: translate3d(10px, -34px, 0) scale(1);
+      }
+      82% {
+        opacity: 0;
+        transform: translate3d(-6px, -68px, 0) scale(0.84);
+      }
+    }
+
+    @keyframes border-sparkle {
+      0%, 100% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) scale(0.7);
+      }
+      28% {
+        opacity: 0.24;
+      }
+      46% {
+        opacity: 0.68;
+        transform: translate3d(4px, -5px, 0) scale(1.35);
+      }
+      72% {
+        opacity: 0.12;
+        transform: translate3d(-3px, 4px, 0) scale(0.92);
+      }
+    }
+
     .content {
       position: relative;
       padding: clamp(16px, 5vw, 24px);
       display: flex;
       flex-direction: column;
       gap: 24px;
+      z-index: 2;
     }
 
     header {
@@ -331,10 +437,36 @@
         text-align: left;
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ember,
+      .sparkle {
+        animation: none;
+        opacity: 0.16;
+      }
+
+      .ember {
+        transform: translate3d(0, -18px, 0);
+      }
+    }
   </style>
 </head>
 <body>
   <main class="hud">
+    <div class="ambient" aria-hidden="true">
+      <span class="ember"></span>
+      <span class="ember"></span>
+      <span class="ember"></span>
+      <span class="ember"></span>
+      <span class="ember"></span>
+      <span class="ember"></span>
+      <span class="ember"></span>
+      <span class="sparkle"></span>
+      <span class="sparkle"></span>
+      <span class="sparkle"></span>
+      <span class="sparkle"></span>
+      <span class="sparkle"></span>
+    </div>
     <div class="content">
       <header>
         <div>
